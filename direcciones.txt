@@ -3,19 +3,19 @@ backend
     - pub: 3.215.0.100
 
 front1:
-    -priv:
+    -priv: 172.31.26.110/20
     -pub: 100.48.129.189
 
 front2:
-    -priv:
+    -priv: 172.31.21.140/20
     -pub: 13.219.211.48
 
 loadbalancer:
-    -priv:
+    -priv: 172.31.24.98/20
     -pub:52.87.90.67
 
 nfs_Server:
-    -priv:
+    -priv: 172.31.24.44/20
     -pub: 98.90.60.11
 
 git config --global user.email "ticjosegolbano@gmail.com"
