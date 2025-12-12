@@ -4,42 +4,50 @@ set -ex
 
 source .env
 
-# descargamos la última versión de wp con wget 
-rm -f /tmp/wp-cli.phar
-wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -P /tmp
+# El examen nos pide descargar la version 4.5.0 de moodle
+rm -f /tmp/4.5.0.zip
+wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
 
-# le asignamos permisos de ejecucion
-chmod +x /tmp/wp-cli.phar
+# instalamos unzip 
+apt install unzip -y
 
-# movemos el archivo descargado a /usr/local/bin/wp 
-mv /tmp/wp-cli.phar /usr/local/bin/wp # lo renombramos a wp por comodidad a la hora de usarlo
+# descomprimimos el zip descargado en /var/www/html/moodle
+unzip /tmp/4.5.0.zip -d /tmp
 
-# eliminamos instalaciones previas
+# eliminamos instalaciones previas en /var/www/html 
 rm -rf /var/www/html/* 
 
-# descargamos el código fuente de WP donde indicamos su idioma, la ruta y que se ejecute con permisos root
-wp core download --locale=es_ES --path=/var/www/html --allow-root
+# creamos el directorio para moodledata
+mkdir -p $MOODLE_DIR
+mkdir -p $MOODLE_DATA_DIR
 
-# creacion de archivo de configuracion
-wp config create --dbname=$DB_NAME --dbuser=$DB_USER --dbpass=$DB_PASS --dbhost=$IP_MYSQL_BACK --path=/var/www/html --allow-root 
+# movemos el moodle desde /tmp/moodle-4.5.0 a /var/www/html
+mv -f /tmp/moodle-4.5.0/* /var/www/html/moodle/
 
-# instalacion de wordpress core 
-wp core install --url=$CERNOT_DOMINIO --title="$WP_TITLE" --admin_user=$WP_ADMIN_USER --admin_password=$WP_ADMIN_PASSWORD --admin_email=$WP_ADMIN_EMAIL --path=/var/www/html --allow-root
-
-# configuracion de los enlaces permamentes 
-wp rewrite structure '/%postname%/' --path=/var/www/html --allow-root 
-
-# instalamos un plugin 
-wp plugin install wps-hide-login --activate --path=/var/www/html --allow-root 
-
-#configuramos una url personalizada para el login
-wp option update whl_page $WHL_PAGE_SEGURO --path=/var/www/html --allow-root 
-
-# instalamos un tema
-wp theme install astra --activate --path=/var/www/html --allow-root
-
-#copiamos nuestro archivo .htaccess
-cp ../htaccess/.htaccess /var/www/html
-
-# modificar el propietario de los archivos a www-data
+# le otorgamos permisos:
 chown -R www-data:www-data /var/www/html
+chmod -R 755 /var/www/html/
+chown -R www-data:www-data /var/moodledata
+chmod -R 777 /var/moodledata
+
+# editamos el archivo de configuracion a 5000 vars para que no salten errores
+sed -i "s/;max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.3/apache2/php.ini
+sed -i "s/;max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.3/cli/php.ini
+
+# instalamos moodle
+sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \
+    --lang="$MOODLE_LANG" \
+    --wwwroot=$MOODLE_URL \
+    --dataroot=$MOODLE_DATA_DIR \
+    --dbtype=$MOODLE_DB_TYPE \
+    --dbhost=$MOODLE_DB_HOST \
+    --dbname=$MOODLE_DB_NAME \
+    --dbuser=$MOODLE_DB_USER \
+    --dbpass=$MOODLE_DB_PASSWORD \
+    --non-interactive \
+    --agree-license \
+    --adminuser=$MOODLE_ADMIN_USER \
+    --adminpass=$MOODLE_ADMIN_PASSWORD \
+    --adminemail=$MOODLE_ADMIN_EMAIL \
+    --fullname="$MOODLE_FULLNAME" \
+    --shortname="$MOODLE_SHORTNAME"
