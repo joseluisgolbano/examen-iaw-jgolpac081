@@ -1,0 +1,19 @@
+backend 
+    - priv: 172.31.19.5/20
+    - pub: 3.215.0.100
+
+front1:
+    -priv:
+    -pub: 100.48.129.189
+
+front2:
+    -priv:
+    -pub: 13.219.211.48
+
+loadbalancer:
+    -priv:
+    -pub:52.87.90.67
+
+nfs_Server:
+    -priv:
+    -pub: 98.90.60.11
