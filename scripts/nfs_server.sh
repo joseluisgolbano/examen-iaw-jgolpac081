@@ -1,35 +1,33 @@
 #!/bin/bash
 
-# Mostrar comandos ejecutados
-set -ex
+# Mostrar comandos que se van ejecutando
+set -ex 
 
-# Cargar variables del entorno
+# Importamos el archivo de variables
 source .env
 
-# Actualizamos sistema
+# Actualizamos los repositorios
 apt update
+
+# Actualizamos los paquetes
 apt upgrade -y
 
-# Instalamos servidor NFS
-apt install -y nfs-kernel-server
+# Instalamos nfs
+apt install nfs-kernel-server -y
 
-# Directorio compartido para los frontales
+# Creamos el directorio que vamos a compartir
 mkdir -p /var/www/html
+mkdir -p /var/moodledata
 
-# Asignamos permisos apropiados para WordPress
-# WordPress necesita escribir aquí
-chown -R www-data:www-data /var/www/html
-chmod -R 775 /var/www/html
+# Modificamos el propitario y el grupo del direcortorio
+chown nobody:nogroup /var/www/html
+chown nobody:nogroup /var/moodledata
 
-# Crear o sobrescribir /etc/exports
-cat <<EOF > /etc/exports
-/var/www/html  ${FRONTEND_NETWORK}(rw,sync,no_subtree_check,no_root_squash)
-EOF
+# Copiamos el archivo de configuracion de NFS
+cp ../nfs/exports /etc/exports
 
-# Aplicar configuración NFS
-exportfs -ra
+# Establecemos el rango que ip que podran montar nuestro directorio 
+sed -i "s#FRONTEND_NETWORK#$FRONTEND_NETWORK#" /etc/exports
 
-# Reiniciar servicio NFS
+# Reiniciamos el servicio de NFS
 systemctl restart nfs-kernel-server
-
-echo "Servidor NFS configurado correctamente."

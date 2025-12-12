@@ -1,35 +1,27 @@
 #!/bin/bash
 
-# Mostrar comandos ejecutados
-set -ex
+# Mostrar comandos que se van ejecutando
+set -ex 
 
-# Cargar variables del entorno
+# Importamos el archivo de variables
 source .env
 
-# Actualizamos sistema
+# Actualizamos los repositorios
 apt update
+
+# Actualizamos los paquetes
 apt upgrade -y
 
-# Instalamos servidor NFS
-apt install -y nfs-kernel-server
+# Instalamos el cliente NFS
+apt install nfs-common -y
 
-# Directorio compartido para los frontales
-mkdir -p /var/www/html
+#
+sed -i "/LABEL=UEFI/a $NFS_SERVER_IP:/var/www/html /var/www/html  nfs auto,nofail,noatime,nolock,intr,tcp,actimeo=1800 0 0" /etc/fstab
+sed -i "/LABEL=UEFI/a $NFS_SERVER_IP:/var/moodledata /var/moodledata  nfs auto,nofail,noatime,nolock,intr,tcp,actimeo=1800 0 0" /etc/fstab
 
-# Asignamos permisos apropiados para WordPress
-# WordPress necesita escribir aquí
-chown -R www-data:www-data /var/www/html
-chmod -R 775 /var/www/html
+#
+systemctl daemon-reload
 
-# Crear o sobrescribir /etc/exports
-cat <<EOF > /etc/exports
-/var/www/html  ${FRONTEND_NETWORK}(rw,sync,no_subtree_check,no_root_squash)
-EOF
-
-# Aplicar configuración NFS
-exportfs -ra
-
-# Reiniciar servicio NFS
-systemctl restart nfs-kernel-server
-
-echo "Servidor NFS configurado correctamente."
+# 
+mount $NFS_SERVER_IP:/var/www/html /var/www/html
+mount $NFS_SERVER_IP:/var/moodledata /var/moodledata
