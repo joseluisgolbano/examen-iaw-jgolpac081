@@ -28,8 +28,8 @@ cp ../conf/000-default.conf /etc/apache2/sites-available/000-default.conf
 #Reinciamos el servicio de apache 
 systemctl restart apache2 
 
-#Instalamos php 
-sudo apt install php libapache2-mod-php php-mysql -y
+#Instalamos php y las extensiones indicadas en el examen 
+sudo apt install php libapache2-mod-php php-mysql php-xml php-mbstring php-curl php-zip php-gd php-intl php-soap -y
 
 #Reiniciamos el servicio de apache
 systemctl restart apache2 
