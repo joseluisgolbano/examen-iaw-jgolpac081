@@ -17,3 +17,6 @@ loadbalancer:
 nfs_Server:
     -priv:
     -pub: 98.90.60.11
+
+git config --global user.email "ticjosegolbano@gmail.com"
+git config --global user.name "Jose Luis Golbano"
