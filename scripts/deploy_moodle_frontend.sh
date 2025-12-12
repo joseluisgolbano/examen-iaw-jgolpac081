@@ -15,7 +15,7 @@ apt install unzip -y
 unzip /tmp/4.5.0.zip -d /tmp
 
 # eliminamos instalaciones previas en /var/www/html 
-rm -rf /var/www/html/* 
+rm -rf /var/www/html/moodle 
 
 # creamos el directorio para moodledata
 mkdir -p $MOODLE_DIR
@@ -28,11 +28,13 @@ mv -f /tmp/moodle-4.5.0/* /var/www/html/moodle/
 chown -R www-data:www-data /var/www/html
 chmod -R 755 /var/www/html/
 chown -R www-data:www-data /var/moodledata
-chmod -R 777 /var/moodledata
+chmod -R 770 /var/moodledata
 
 # editamos el archivo de configuracion a 5000 vars para que no salten errores
 sed -i "s/;max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.3/apache2/php.ini
 sed -i "s/;max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.3/cli/php.ini
+
+systemctl reload apache2
 
 # instalamos moodle
 sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \

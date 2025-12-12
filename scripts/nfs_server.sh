@@ -20,8 +20,9 @@ mkdir -p /var/www/html
 mkdir -p /var/moodledata
 
 # Modificamos el propitario y el grupo del direcortorio
-chown nobody:nogroup /var/www/html
-chown nobody:nogroup /var/moodledata
+chown -R www-data:www-data /var/www/html
+chown -R www-data:www-data /var/moodledata
+
 
 # Copiamos el archivo de configuracion de NFS
 cp ../nfs/exports /etc/exports
@@ -29,5 +30,8 @@ cp ../nfs/exports /etc/exports
 # Establecemos el rango que ip que podran montar nuestro directorio 
 sed -i "s#FRONTEND_NETWORK#$FRONTEND_NETWORK#" /etc/exports
 
+exportfs -ra
+s
 # Reiniciamos el servicio de NFS
 systemctl restart nfs-kernel-server
+systemctl enable nfs-kernel-server
