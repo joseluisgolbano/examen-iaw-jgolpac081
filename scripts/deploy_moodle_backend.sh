@@ -7,12 +7,12 @@ set -ex
 source .env
 
 #creamos una base datos 
-mysql -u root -e "DROP DATABASE IF EXISTS $DB_NAME;"
-mysql -u root -e "CREATE DATABASE $DB_NAME;"
+mysql -u root -e "DROP DATABASE IF EXISTS $MOODLE_DB_NAME;"
+mysql -u root -e "CREATE DATABASE $MOODLE_DB_NAME;"
 
 #creamos un usuario/contraseña para la base de datos
-mysql -u root -e "DROP USER IF EXISTS '$DB_USER'@'$IP_MYSQL_FRONT';"
-mysql -u root -e "CREATE USER '$DB_USER'@'$IP_MYSQL_FRONT' IDENTIFIED BY '$DB_PASS'"
+mysql -u root -e "DROP USER IF EXISTS '$MOODLE_DB_USER'@'$IP_MYSQL_FRONT';"
+mysql -u root -e "CREATE USER '$MOODLE_DB_USER'@'$IP_MYSQL_FRONT' IDENTIFIED BY '$MOODLE_DB_PASS'"
 
 #le damos privilegios
-mysql -u root -e "GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'$IP_MYSQL_FRONT';"
+mysql -u root -e "GRANT ALL PRIVILEGES ON $MOODLE_DB_NAME.* TO '$MOODLE_DB_USER'@'$IP_MYSQL_FRONT';"
