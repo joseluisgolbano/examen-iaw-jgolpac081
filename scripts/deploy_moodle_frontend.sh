@@ -51,3 +51,8 @@ sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \
     --adminemail=$MOODLE_ADMIN_EMAIL \
     --fullname="$MOODLE_FULLNAME" \
     --shortname="$MOODLE_SHORTNAME"
+
+# Una vez instalado devemos configurar el archivo config.php 
+# para indicar que estamos usasndo un proxy iniverso (load balancer)
+
+sed -i "/\$CFG->admin/a \$CFG->reverseproxy=1;\n\$CFG->sslproxy=1;" /var/www/html/config.php
