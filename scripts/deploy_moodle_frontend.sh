@@ -9,21 +9,24 @@ apt install unzip -y
 
 # El examen nos pide descargar la version 4.5.0 de moodle
 rm -f /tmp/v4.5.0.zip
-wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
+#wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
+wget -O /tmp/moodle.zip https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip # Con el comando -O podemos ponerle un nombre al archivo descargado, mejor para moverlo y para trabajar con él
 
-# descomprimimos el zip descargado en /var/www/html/moodle
-unzip /tmp/v4.5.0.zip -d /tmp
+#mkdir -p /var/www/html
+#mkdir -p /var/moodledata
 
 # eliminamos instalaciones previas en /var/www/html 
-# rm -rf /var/www/html/*
-# rm -rf /var/moodledata/*
+rm -rf /var/www/html/*
+rm -rf /var/moodledata/*
 
-# creamos el directorio para moodledata
-mkdir -p $MOODLE_DIR
-mkdir -p $MOODLE_DATA_DIR
+# descomprimimos el zip descargado en /var/www/html/moodle
+unzip /tmp/moodle.zip -d /tmp
 
 # movemos el moodle desde /tmp/moodle-4.5.0 a /var/www/html
-mv -f /tmp/moodle-v4.5.0/* /var/www/html/moodle/
+mv /tmp/moodle-4.5.0/* /var/www/html/
+
+# Limpiamos la carpeta temporal
+rm -rf /tmp/moodle-4.5.0 /tmp/moodle.zip
 
 # le otorgamos permisos:
 chown -R www-data:www-data /var/www/html
@@ -36,10 +39,10 @@ sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/apache2/p
 sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/cli/php.ini
 
 a2enmod rewrite 
-systemctl reload apache2
+systemctl restart apache2
 
 # instalamos moodle
-sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \
+sudo -u www-data /usr/bin/php /var/www/html/admin/cli/install.php \
     --lang="$MOODLE_LANG" \
     --wwwroot=$MOODLE_WWWROOT \
     --dataroot=$MOODLE_DATAROOT \
@@ -60,3 +63,5 @@ sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \
 # para indicar que estamos usasndo un proxy iniverso (load balancer)
 
 sed -i "/\$CFG->admin/a \$CFG->reverseproxy=1;\n\$CFG->sslproxy=1;" /var/www/html/config.php
+
+systemctl restart apache2
