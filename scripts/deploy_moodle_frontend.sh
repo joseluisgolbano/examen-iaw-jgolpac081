@@ -15,23 +15,24 @@ wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
 unzip /tmp/v4.5.0.zip -d /tmp
 
 # eliminamos instalaciones previas en /var/www/html 
-rm -rf /var/www/html/moodle 
+# rm -rf /var/www/html/*
+# rm -rf /var/moodledata/*
 
 # creamos el directorio para moodledata
 mkdir -p $MOODLE_DIR
 mkdir -p $MOODLE_DATA_DIR
 
 # movemos el moodle desde /tmp/moodle-4.5.0 a /var/www/html
-mv -f /tmp/moodle-4.5.0/* /var/www/html/moodle/
+mv -f /tmp/moodle-v4.5.0/* /var/www/html/moodle/
 
 # le otorgamos permisos:
 chown -R www-data:www-data /var/www/html
 chmod -R 755 /var/www/html/
 chown -R www-data:www-data /var/moodledata
-chmod -R 770 /var/moodledata
+chmod -R 775 /var/moodledata
 
-# editamos el archivo de configuracion a 5000 vars para que no salten errores
-sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/apache2/php.ini
+# editamos el archivo de configuracion a 5000 vars para que no salten errores 
+sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/apache2/php.ini #Ponemos 8.* para evitar errores ya que la version de php era otra
 sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/cli/php.ini
 
 a2enmod rewrite 
@@ -40,8 +41,8 @@ systemctl reload apache2
 # instalamos moodle
 sudo -u www-data /usr/bin/php $MOODLE_DIR/admin/cli/install.php \
     --lang="$MOODLE_LANG" \
-    --wwwroot=$MOODLE_URL \
-    --dataroot=$MOODLE_DATA_DIR \
+    --wwwroot=$MOODLE_WWWROOT \
+    --dataroot=$MOODLE_DATAROOT \
     --dbtype=$MOODLE_DB_TYPE \
     --dbhost=$MOODLE_DB_HOST \
     --dbname=$MOODLE_DB_NAME \
