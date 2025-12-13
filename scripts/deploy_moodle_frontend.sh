@@ -51,7 +51,7 @@ sudo -u www-data /usr/bin/php /var/www/html/admin/cli/install.php \
     --dbhost=$MOODLE_DB_HOST \
     --dbname=$MOODLE_DB_NAME \
     --dbuser=$MOODLE_DB_USER \
-    --dbpass=$MOODLE_DB_PASSWORD \
+    --dbpass=$MOODLE_DB_PASS \
     --non-interactive \
     --agree-license \
     --adminuser=$MOODLE_ADMIN_USER \
