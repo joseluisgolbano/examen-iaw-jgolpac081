@@ -30,8 +30,9 @@ cp ../nfs/exports /etc/exports
 # Establecemos el rango que ip que podran montar nuestro directorio 
 sed -i "s#FRONTEND_NETWORK#$FRONTEND_NETWORK#" /etc/exports
 
+# Aplicamos exports
 exportfs -ra
-s
+
 # Reiniciamos el servicio de NFS
 systemctl restart nfs-kernel-server
 systemctl enable nfs-kernel-server
