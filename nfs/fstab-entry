@@ -1,0 +1,1 @@
+NFS_SERVER_IP:/var/www/html /var/www/html nfs defaults 0 0
