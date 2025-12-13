@@ -16,13 +16,9 @@ apt upgrade -y
 #instalamos mysql server
 apt install mysql-server -y
 
-#encendemos msysql server
-systemctl start mysql
-systemctl restart mysql
-
 #modificamos el parámetro bind-address para aceptar conexiones remotas
 #con el parametro bind-adress hacemos que escuche en la IP privada cambiando 127.0.0.1 localhost por nuestra IP backend
-sed -i "s/^bind-address.*/bind-address = $IP_MYSQL_BACK/" /etc/mysql/mysql.conf.d/mysqld.cnf
+sed -i "s/127.0.0.1/$IP_MYSQL_BACK/" /etc/mysql/mysql.conf.d/mysqld.cnf
 
 #reiniciamos el servicio de MySQL
 systemctl restart mysql
