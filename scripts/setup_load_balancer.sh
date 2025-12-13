@@ -20,7 +20,7 @@ fi
 cp ../conf/loadbalancer.conf /etc/nginx/sites-available/loadbalancer.conf 
 
 # Buscamos y reemplzamos los valores de las Ips de los frontales
-sed -i "s/IP_FRON1/$IP_FRONT1/" /etc/nginx/sites-available/loadbalancer.conf
+sed -i "s/IP_FRONT1/$IP_FRONT1/" /etc/nginx/sites-available/loadbalancer.conf
 sed -i "s/IP_FRONT2/$IP_FRONT2/" /etc/nginx/sites-available/loadbalancer.conf
 sed -i "s/DOMAIN/$CERNOT_DOMINIO/" /etc/nginx/sites-available/loadbalancer.conf
 
