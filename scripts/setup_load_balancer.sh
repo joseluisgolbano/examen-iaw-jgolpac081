@@ -29,3 +29,6 @@ ln -sf /etc/nginx/sites-available/loadbalancer.conf /etc/nginx/sites-enabled/
 
 # Reiniciamos el servicio
 systemctl restart nginx
+
+# Warning: The unit file, source configuration file or drop-ins of nginx.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+sudo systemctl daemon-reload
