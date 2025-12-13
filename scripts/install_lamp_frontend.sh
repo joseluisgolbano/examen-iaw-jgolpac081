@@ -23,7 +23,7 @@ a2enmod rewrite
 systemctl restart apache2
 
 # Copiamos el archivo de configuración personalizado de apache2
-cp ../conf/000-default.conf /etc/apache2/sites-available/000-default.conf
+# cp ../conf/000-default.conf /etc/apache2/sites-available/000-default.conf
 
 #Reinciamos el servicio de apache 
 systemctl restart apache2 
@@ -35,7 +35,7 @@ sudo apt install php libapache2-mod-php php-mysql php-xml php-mbstring php-curl 
 systemctl restart apache2 
 
 #Copiamos archivo php a /var/www/html
-cp ../php/index.php /var/www/html/index.php
+# cp ../php/index.php /var/www/html/index.php
 
 #Cambiamos el propietario del directorio /var/www/html a www-data
 chown -R www-data:www-data /var/www/html
