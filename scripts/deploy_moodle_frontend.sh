@@ -12,7 +12,8 @@ rm -f /tmp/v4.5.0.zip
 #wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
 wget -O /tmp/moodle.zip https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip # Con el comando -O podemos ponerle un nombre al archivo descargado, mejor para moverlo y para trabajar con él
 
-#mkdir -p /var/www/html
+# Realmente no es necesario porque ya creo estas carpetas en el script nfs_client.sh
+#mkdir -p /var/www/html 
 #mkdir -p /var/moodledata
 
 # eliminamos instalaciones previas en /var/www/html 
