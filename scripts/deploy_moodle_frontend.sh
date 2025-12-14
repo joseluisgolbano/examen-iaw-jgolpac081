@@ -55,7 +55,7 @@ sudo -u www-data /usr/bin/php /var/www/html/admin/cli/install.php \
     --non-interactive \
     --agree-license \
     --adminuser=$MOODLE_ADMIN_USER \
-    --adminpass=$MOODLE_ADMIN_PASSWORD \
+    --adminpass=$MOODLE_ADMIN_PASS \
     --adminemail=$MOODLE_ADMIN_EMAIL \
     --fullname="$MOODLE_FULLNAME" \
     --shortname="$MOODLE_SHORTNAME"
