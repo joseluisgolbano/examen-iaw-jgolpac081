@@ -63,6 +63,13 @@ sudo -u www-data /usr/bin/php /var/www/html/admin/cli/install.php \
 # Una vez instalado devemos configurar el archivo config.php 
 # para indicar que estamos usasndo un proxy iniverso (load balancer)
 
-sed -i "/\$CFG->admin/a \$CFG->reverseproxy=1;\n\$CFG->sslproxy=1;" /var/www/html/config.php
+sed -i "/\$CFG->admin/a \
+\$CFG->reverseproxy = 1;\n\
+\$CFG->sslproxy = 1;\n\
+\$CFG->wwwroot = 'https://jgolbano-moodle.ddns.net';" /var/www/html/config.php
 
+# limpiar caché de moodle
+sudo -u www-data php /var/www/html/admin/cli/purge_caches.php
+
+# reiniciamos apache
 systemctl restart apache2
