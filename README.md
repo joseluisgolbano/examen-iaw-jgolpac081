@@ -4,55 +4,27 @@ Realizar un despliegue a 3 niveles de moodle con 5 máquinas usando AWS. 1 balan
 
 # Estructura
 ```bash
-ubuntu@ip-172-31-19-5:~/examen-iaw$ tree
+ubuntu@ip-172-31-19-5:~/examen-iaw-jgolpac091$ tree
 .
 ├── README.md
-├── conexion a mysql
-│   ├── fornt1.png
-│   └── front2.png
 ├── conf
 │   ├── 000-default.conf
-│   └── load-balancer.conf
+│   └── loadbalancer.conf
+├── direcciones.txt
 ├── htaccess
-├── imagenes
-│   ├── admin.png
-│   ├── deploback.png
-│   ├── iniciomoddle.png
-│   ├── installback.png
-│   ├── lamp-fron2.png
-│   ├── lamp-front1.png
-│   ├── letscry.png
-│   ├── login.png
-│   ├── loginadmin.png
-│   ├── loginmoddle.png
-│   ├── moddle.png
-│   ├── nfs-server.png
-│   ├── nfsclients.png
-│   └── pruebas-moddle.png
-├── imagenes mounts
-│   ├── mount-front1.png
-│   ├── mount-front2.png
-│   └── nfs-server.png
-├── imagenes_aws_posterior
-│   ├── elasticas.png
-│   ├── grupos-seguridad.png
-│   └── instancias.png
-├── imagenes_aws_previo
-│   ├── elasticas.png
-│   ├── grupos-seguridad.png
-│   └── instancias.png
 ├── nfs
-│   ├── exports
-│   └── fstab-entry
+│   └── exports
+├── php
+│   └── index.php
 └── scripts
-    ├── deploy_backend.sh
-    ├── deploy_moodle.sh
-    ├── frontend-nfs-client.sh
+    ├── deploy_moodle_backend.sh
+    ├── deploy_moodle_frontend.sh
     ├── install_lamp_backend.sh
     ├── install_lamp_frontend.sh
-    ├── setup_letscrypt.sh
-    ├── setup_load_balancer.sh
-    └── setup_nfs_server.sh
+    ├── nfs_client.sh
+    ├── nfs_server.sh
+    ├── setup_letsencrypt_certificate.sh
+    └── setup_load_balancer.sh
 ```
 # Direcciones IP de las máquinas usadas
 ```bash
