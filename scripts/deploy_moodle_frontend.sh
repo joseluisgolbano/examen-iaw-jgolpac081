@@ -1,75 +1,79 @@
 #!/bin/bash
 
-set -ex
+set -e
 
 source .env
 
-# instalamos unzip 
-apt install unzip -y
+# Instalamos las herramientas y extensiones necesarias
+apt install -y git php-intl
 
-# El examen nos pide descargar la version 4.5.0 de moodle
-rm -f /tmp/v4.5.0.zip
-#wget https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip -P /tmp
-wget -O /tmp/moodle.zip https://github.com/moodle/moodle/archive/refs/tags/v4.5.0.zip # Con el comando -O podemos ponerle un nombre al archivo descargado, mejor para moverlo y para trabajar con él
+# Comprobamos que los directorios NFS estan montados
+mountpoint -q /var/www/html || exit 1
+mountpoint -q /var/moodledata || exit 1
 
-# Realmente no es necesario porque ya creo estas carpetas en el script nfs_client.sh
-#mkdir -p /var/www/html 
-#mkdir -p /var/moodledata
+# Comprobamos que no existe una instalacion previa
+if [ -f /var/www/html/config.php ]; then
+    echo "Ya existe una instalacion de Moodle"
+    exit 1
+fi
 
-# eliminamos instalaciones previas en /var/www/html 
-rm -rf /var/www/html/*
-rm -rf /var/moodledata/*
+# Descargamos Moodle 5.3
+git clone --branch MOODLE_503_STABLE --depth 1 \
+    https://github.com/moodle/moodle.git /var/www/html
 
-# descomprimimos el zip descargado en /var/www/html/moodle
-unzip /tmp/moodle.zip -d /tmp
-
-# movemos el moodle desde /tmp/moodle-4.5.0 a /var/www/html
-mv /tmp/moodle-4.5.0/* /var/www/html/
-
-# Limpiamos la carpeta temporal
-rm -rf /tmp/moodle-4.5.0 /tmp/moodle.zip
-
-# le otorgamos permisos:
+# Le otorgamos permisos
 chown -R www-data:www-data /var/www/html
-chmod -R 755 /var/www/html/
 chown -R www-data:www-data /var/moodledata
-chmod -R 775 /var/moodledata
 
-# editamos el archivo de configuracion a 5000 vars para que no salten errores 
-sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/apache2/php.ini #Ponemos 8.* para evitar errores ya que la version de php era otra
-sed -i "s/;*max_input_vars = 1000/max_input_vars = 5000/" /etc/php/8.*/cli/php.ini
+find /var/www/html -type d -exec chmod 755 {} +
+find /var/www/html -type f -exec chmod 644 {} +
 
-a2enmod rewrite 
+chmod -R 770 /var/moodledata
+
+# Configuramos max_input_vars para PHP
+for archivo in /etc/php/8.*/apache2/php.ini /etc/php/8.*/cli/php.ini; do
+    if [ -f "$archivo" ]; then
+        sed -i '/^[;[:space:]]*max_input_vars[[:space:]]*=/d' "$archivo"
+        echo "max_input_vars = 5000" >> "$archivo"
+    fi
+done
+
+# Activamos el modulo rewrite de Apache
+a2enmod rewrite
+
+# Reiniciamos Apache
 systemctl restart apache2
 
-# instalamos moodle
+# Instalamos Moodle
 sudo -u www-data /usr/bin/php /var/www/html/admin/cli/install.php \
-    --lang="$MOODLE_LANG" \
-    --wwwroot=$MOODLE_WWWROOT \
-    --dataroot=$MOODLE_DATAROOT \
-    --dbtype=$MOODLE_DB_TYPE \
-    --dbhost=$MOODLE_DB_HOST \
-    --dbname=$MOODLE_DB_NAME \
-    --dbuser=$MOODLE_DB_USER \
-    --dbpass=$MOODLE_DB_PASS \
+    --lang="es" \
+    --wwwroot="$MOODLE_WWWROOT" \
+    --dataroot="$MOODLE_DATAROOT" \
+    --dbtype="$MOODLE_DB_TYPE" \
+    --dbhost="$MOODLE_DB_HOST" \
+    --dbname="$MOODLE_DB_NAME" \
+    --dbuser="$MOODLE_DB_USER" \
+    --dbpass="$MOODLE_DB_PASS" \
     --non-interactive \
     --agree-license \
-    --adminuser=$MOODLE_ADMIN_USER \
-    --adminpass=$MOODLE_ADMIN_PASS \
-    --adminemail=$MOODLE_ADMIN_EMAIL \
+    --adminuser="$MOODLE_ADMIN_USER" \
+    --adminpass="$MOODLE_ADMIN_PASS" \
+    --adminemail="$MOODLE_ADMIN_EMAIL" \
     --fullname="$MOODLE_FULLNAME" \
     --shortname="$MOODLE_SHORTNAME"
 
-# Una vez instalado devemos configurar el archivo config.php 
-# para indicar que estamos usasndo un proxy iniverso (load balancer)
+# Corregimos los permisos de creacion de directorios de Moodle
+sed -i '/^\$CFG->directorypermissions[[:space:]]*=/c\$CFG->directorypermissions = 0770;' /var/www/html/config.php
 
-sed -i "/\$CFG->admin/a \
-\$CFG->reverseproxy = 1;\n\
-\$CFG->sslproxy = 1;\n\
-\$CFG->wwwroot = 'https://jgolbano-moodle.ddns.net';" /var/www/html/config.php
+# Configuramos Moodle para trabajar detras del Load Balancer
+sed -i '/^\$CFG->admin[[:space:]]*=/a \
+$CFG->reverseproxy = true;\n\
+$CFG->sslproxy = true;' /var/www/html/config.php
 
-# limpiar caché de moodle
-sudo -u www-data php /var/www/html/admin/cli/purge_caches.php
+# Limpiamos la cache de Moodle
+sudo -u www-data /usr/bin/php /var/www/html/admin/cli/purge_caches.php
 
-# reiniciamos apache
+# Reiniciamos Apache
 systemctl restart apache2
+
+echo "Instalacion de Moodle finalizada"
